@@ -1,71 +1,57 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071522"><title>ONE EMPIRE</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>ONE EMPIRE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#eef7ff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;z-index:3;pointer-events:none}.top{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.brand{background:linear-gradient(135deg,#102d40dd,#071522dd);border:1px solid #5bd9e455;border-radius:14px;padding:9px 13px;box-shadow:0 8px 30px #0005}
-.brand b{letter-spacing:2px;font-size:14px}.brand small{display:block;color:#80cbd1;font-size:9px;letter-spacing:2px;margin-top:3px}
-.resources{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#0b2031eF;border:1px solid #6cc9d344;border-radius:12px;padding:8px 10px;font-size:11px;box-shadow:0 5px 20px #0004;white-space:nowrap}.pill strong{color:#f5d58a;margin-left:4px}
-.left{left:12px;top:90px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}.tool{border:1px solid #8ce5df55;background:#0b2235eF;color:#eafaff;border-radius:12px;padding:10px 12px;font-size:11px;box-shadow:0 6px 20px #0005}
-.bottom{left:12px;right:12px;bottom:12px;display:flex;justify-content:center;pointer-events:auto}.dock{display:flex;gap:6px;padding:7px;background:#071725ed;border:1px solid #70d9d044;border-radius:16px;box-shadow:0 8px 35px #0008}.dock button{background:#143247;border:1px solid #4c9ca455;color:#eafaff;border-radius:11px;padding:10px 13px;font-size:11px;min-width:65px}.dock button.active{background:linear-gradient(135deg,#1c8b91,#245d78);border-color:#8df6e7}
-.hint{position:fixed;z-index:2;left:50%;top:75px;transform:translateX(-50%);font-size:10px;color:#d2f4ef;background:#071a2bc9;border:1px solid #72d8d044;padding:7px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
-.toast{position:fixed;z-index:5;left:50%;bottom:82px;transform:translateX(-50%);background:#0b2938;border:1px solid #75e4d6;color:white;padding:10px 15px;border-radius:12px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
-@media(max-width:520px){.top{top:7px;left:7px;right:7px}.brand{padding:7px 9px}.brand b{font-size:12px}.pill{padding:7px 8px;font-size:10px}.left{left:7px;top:82px}.tool{padding:9px;font-size:10px}.bottom{left:5px;right:5px;bottom:7px}.dock{gap:4px;padding:5px}.dock button{padding:9px 8px;min-width:0;font-size:10px}.hint{top:66px;font-size:9px}}
-</style></head>
-<body><div id="game"></div>
-<div class="hud top"><div class="brand"><b>ONE EMPIRE</b><small>FUTURE HYBRID • SECTOR 01</small></div><div class="resources"><div class="pill">◈ <strong>12 500</strong></div><div class="pill">⚡ <strong>840</strong></div><div class="pill">▦ <strong>320</strong></div><div class="pill">♙ <strong>1 240</strong></div></div></div>
-<div class="hint">VILLE CENTRALE · SECTEUR EN DÉVELOPPEMENT</div>
-<div class="hud left"><button class="tool" id="rotate">⟳ Rotation</button><button class="tool" id="zoomIn">＋ Zoom</button><button class="tool" id="zoomOut">－ Zoom</button></div>
-<div class="hud bottom"><div class="dock"><button class="active" data-tab="Ville">⌂ Ville</button><button data-tab="Construire">▦ Construire</button><button data-tab="Armée">⚔ Armée</button><button data-tab="Recherche">◇ Recherche</button></div></div><div class="toast" id="toast"></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091a25;color:#eef8ff;font-family:Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+.top{position:fixed;z-index:3;top:9px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.brand,.resource,.panel,.dock{background:#071b2beF;border:1px solid #71d9d044;box-shadow:0 5px 22px #0005;border-radius:12px}.brand{padding:9px 12px;font-weight:bold;letter-spacing:2px}.brand small{display:block;font-size:9px;color:#80dcd3;letter-spacing:1px;margin-top:4px}.resources{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.resource{padding:9px;font-size:11px}.resource b{color:#f2cd83}
+.side{position:fixed;z-index:3;left:9px;top:82px;display:grid;gap:7px}.side button,.dock button,.buildItem{border:1px solid #66b9b477;background:#0a2638;color:#effaff;border-radius:10px;padding:10px;font-size:11px}.bottom{position:fixed;z-index:3;bottom:9px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}.dock{display:flex;gap:5px;padding:6px;pointer-events:auto}.dock button.active{background:#176b75;border-color:#9af5e8}.shop{display:none;position:fixed;z-index:5;right:9px;top:82px;width:min(235px,55vw);padding:10px;background:#071b2bf2;border:1px solid #70d9d077;border-radius:14px;box-shadow:0 8px 28px #0008}.shop.open{display:block}.shop h3{margin:2px 0 6px;font-size:12px;letter-spacing:1px}.shop p{font-size:10px;color:#b2cbd2;line-height:1.4}.buildItem{width:100%;display:flex;justify-content:space-between;text-align:left;margin:4px 0;padding:8px}.buildItem b{color:#f2cd83}.hint{position:fixed;z-index:2;top:66px;left:50%;transform:translateX(-50%);font-size:10px;background:#071b2bd9;padding:6px 10px;border-radius:20px;white-space:nowrap;pointer-events:none}.toast{position:fixed;z-index:8;bottom:72px;left:50%;transform:translateX(-50%);background:#08283a;border:1px solid #71d9d0;padding:9px 13px;border-radius:10px;font-size:11px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:520px){.brand{padding:7px;font-size:12px}.resource{padding:7px;font-size:10px}.side{top:78px}.side button{padding:8px;font-size:10px}.dock{gap:3px;padding:4px}.dock button{padding:9px 8px;font-size:10px}.hint{top:62px;font-size:9px}}
+</style></head><body><div id="game"></div>
+<div class="top"><div class="brand">ONE EMPIRE<small>FUTURE HYBRID · SECTEUR 01</small></div><div class="resources"><div class="resource">◈ <b id="credits">12 500</b></div><div class="resource">⚡ <b>840</b></div><div class="resource">▦ <b>320</b></div><div class="resource">♙ <b>120</b></div></div></div>
+<div class="hint">VILLE CENTRALE · VUE ISOMÉTRIQUE</div>
+<div class="side"><button id="rotate">⟳ Tourner</button><button id="zin">＋ Zoom</button><button id="zout">－ Zoom</button></div>
+<div class="shop" id="shop"><h3>BOUTIQUE · CONSTRUIRE</h3><p>Choisis un bâtiment, puis touche un terrain libre pour le placer.</p>
+<button class="buildItem" data-type="home"><span>⌂ Résidence<br><small>Population +</small></span><b>800 ◈</b></button>
+<button class="buildItem" data-type="trade"><span>▣ Centre commercial<br><small>Revenus +</small></span><b>1 200 ◈</b></button>
+<button class="buildItem" data-type="power"><span>⚡ Centrale<br><small>Énergie +</small></span><b>1 000 ◈</b></button>
+<button class="buildItem" data-type="barracks"><span>⚔ Caserne<br><small>Recrutement</small></span><b>1 800 ◈</b></button>
+<button class="buildItem" data-type="turret"><span>◈ Tourelle<br><small>Défense</small></span><b>1 500 ◈</b></button></div>
+<div class="bottom"><div class="dock"><button class="active" data-tab="Ville">⌂ Ville</button><button data-tab="Construire">▦ Construire</button><button data-tab="Armée">⚔ Armée</button><button data-tab="Recherche">◇ Recherche</button></div></div><div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{const root=document.getElementById('game');if(!window.THREE){root.innerHTML='<div style="padding:30px;color:white">Connexion nécessaire pour charger le monde 3D. Vérifie Internet puis recharge.</div>';return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac7c7);scene.fog=new THREE.Fog(0x9ac7c7,45,100);
-const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,200);camera.position.set(27,31,30);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8ffff,0x526b66,1.55));const sun=new THREE.DirectionalLight(0xfff0d4,2.2);sun.position.set(-20,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const grass=mat(0x648d75),road=mat(0x344b56),roadline=mat(0xb9d7c9),concrete=mat(0x9eafb0),glass=mat(0x4e9da8,.24,.55),white=mat(0xdce9e3,.38,.18),dark=mat(0x253d49,.4,.45),gold=mat(0xe8bd70,.35,.45),green=mat(0x397d63),glow=new THREE.MeshStandardMaterial({color:0x53e8df,emissive:0x159c9b,emissiveIntensity:1.5});
-function box(x,y,z,sx,sy,sz,material,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y+sy/2,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function cylinder(x,y,z,r,h,material,n=12){let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),material);o.position.set(x,y+h/2,z);o.castShadow=true;scene.add(o);return o}
-box(0,-.65,0,62,.8,62,grass,false);
-const grid=new THREE.GridHelper(60,30,0x91c5b3,0x91c5b3);grid.position.y=-.22;grid.material.transparent=true;grid.material.opacity=.17;scene.add(grid);
-// Roads: central avenue and cross street
-box(0,-.18,0,7,.12,62,road,false);box(0,-.105,0,.12,.025,62,roadline,false);
-box(0,-.18,0,62,.12,7,road,false);box(0,-.105,0,62,.025,.12,roadline,false);
-for(let i=-26;i<=26;i+=4){box(0,-.09,i, .22,.025,1.5,gold,false);box(i,-.09,0,1.5,.025,.22,gold,false)}
-// Green boulevard planters
-for(let i=-24;i<=24;i+=8){box(5,-.02,i,1,.28,3,concrete,false);cylinder(5,.12,i,.55,1.2,green,8);box(-5,-.02,i,1,.28,3,concrete,false);cylinder(-5,.12,i,.55,1.2,green,8)}
-// Building cluster
-function tower(x,z,w,d,h,style=0){box(x,-.02,z,w,.35,d,concrete);let base=style===1?white:dark;box(x,.33,z,w*.88,h*.72,d*.88,base);for(let y=1.1;y<h*.72;y+=1.05){box(x,y,z,w*.9,.08,d*.9,gold,false);for(let xx=-w*.34;xx<=w*.34;xx+=w*.34)box(x+xx,y+.1,z+d*.451,.14,.55,.035,glow,false)}box(x,.33+h*.72,z,w*.72,h*.16,d*.72,glass);box(x,.33+h*.88,z,w*.35,h*.12,d*.35,white);cylinder(x,.33+h,z,.18,.7,glow,8)}
-tower(-13,-13,6,6,12,1);tower(-20,-8,4,5,8);tower(-12,-21,4,4,7,1);
-tower(13,-13,6,6,15,1);tower(20,-8,4,5,9);tower(13,-21,4,4,8);
-tower(-13,13,6,6,9);tower(-20,9,4,5,7,1);tower(13,14,7,6,11,1);tower(21,9,4,5,7);
-tower(-21,21,5,5,6,1);tower(21,22,5,5,6);
-// central civic spire
-cylinder(0,-.02,0,4,.6,white,8);cylinder(0,.58,0,2.9,.5,dark,8);cylinder(0,1.08,0,2.25,7,glass,8);cylinder(0,8.08,0,1.5,2,white,8);cylinder(0,10.08,0,.18,5,glow,8);cylinder(0,1.1,0,3.1,.12,gold,8);
-// civic campus / energy plant
-box(-21,.0,0,7,.5,8,concrete);box(-21,.5,0,6,3.5,7,white);box(-21,4,0,4,2,4,glass);cylinder(-21,6,0,.25,2,glow,8);
-box(20,.0,0,8,.5,8,concrete);box(20,.5,0,7,4,7,dark);for(let x=17;x<=23;x+=3)box(x,4.5,0,.25,4,.25,glow);
-// defensive perimeter wall with gates
-for(let i=-27;i<=27;i+=3){if(Math.abs(i)>4){box(i,0,-28,2.8,2.3,.65,concrete);box(i,2.3,-28,2.8,.18,.8,gold,false);box(i,0,28,2.8,2.3,.65,concrete)}}
-for(let z=-25;z<=25;z+=3){box(-28,0,z,.65,2.3,2.8,concrete);box(28,0,z,.65,2.3,2.8,concrete)}
-for(let x of [-28,28])for(let z of [-28,28]){box(x,0,z,2.5,4,2.5,dark);cylinder(x,4,z,.8,1,glow,8)}
-// outposts outside walls
-for(let [x,z] of [[-33,-15],[33,-15],[-33,15],[33,15]]){cylinder(x,0,z,1.3,3,dark,8);cylinder(x,3,z,.85,1.2,glow,8);box(x,4.4,z,2,.18,2,gold)}
-// small vehicles
-function vehicle(x,z,color){box(x,.05,z,1.7,.55,.9,mat(color,.35,.35));for(let dx of [-.5,.5])for(let dz of [-.42,.42])cylinder(x+dx,.0,z+dz,.2,.18,dark,10)}
-vehicle(-8,-4,0x4c9b9a);vehicle(8,4,0xe0b66f);vehicle(-8,4,0xd7e3df);
-let angle=0,zoom=1;function cameraUpdate(){camera.position.set(Math.sin(angle)*43/zoom,34/zoom,Math.cos(angle)*43/zoom);camera.lookAt(0,0,0)}cameraUpdate();
-document.getElementById('rotate').onclick=()=>{angle+=Math.PI/4;cameraUpdate()};document.getElementById('zoomIn').onclick=()=>{zoom=Math.min(1.5,zoom+.12);cameraUpdate()};document.getElementById('zoomOut').onclick=()=>{zoom=Math.max(.72,zoom-.12);cameraUpdate()};
-const toast=document.getElementById('toast');function say(s){toast.textContent=s;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1700)}
-document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dock button').forEach(x=>x.classList.remove('active'));b.classList.add('active');say(b.dataset.tab==='Ville'?'Centre de commandement':'Module '+b.dataset.tab+' bientôt opérationnel')});
-let down=null;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;let d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(d<8)say('Secteur sélectionné · Développement à venir')});
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+(()=>{const root=document.getElementById('game');if(!window.THREE){root.innerHTML='<div style="padding:24px;color:white">Internet nécessaire pour charger le moteur 3D. Recharge la page avec Internet activé.</div>';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc6c3);scene.fog=new THREE.Fog(0x9cc6c3,65,135);
+const camera=new THREE.OrthographicCamera(-34,34,24,-24,.1,250);let angle=Math.PI/4,zoom=1;
+function aim(){const d=78/zoom;camera.position.set(Math.cos(angle)*d*.72,d*.82,Math.sin(angle)*d*.72);camera.lookAt(0,0,0);const h=27/zoom,w=h*innerWidth/innerHeight;camera.left=-w;camera.right=w;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix()}aim();
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaffff,0x52695e,1.65));const sun=new THREE.DirectionalLight(0xfff1d7,2);sun.position.set(-25,45,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const M=(c,r=.7,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=M(0x6d987d),asphalt=M(0x354b56),concrete=M(0xa9b9b5),glass=M(0x4d9ca6,.22,.5),white=M(0xe1e9df,.38,.2),dark=M(0x263d49,.42,.4),gold=M(0xe8c17c,.35,.4),green=M(0x3e805d),neon=M(0x5ae8db,.25,.3);neon.emissive=new THREE.Color(0x147e79);neon.emissiveIntensity=1.1;
+function block(x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function cyl(x,y,z,r,h,material,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),material);o.position.set(x,y+h/2,z);o.castShadow=true;scene.add(o);return o}
+block(0,-.5,0,64,.7,64,grass);const grid=new THREE.GridHelper(64,32,0xb6d8bd,0xb6d8bd);grid.position.y=-.13;grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
+// Avenue grid and landscaped medians
+block(0,-.08,0,7,.12,64,asphalt);block(0,-.08,0,64,.12,7,asphalt);
+for(let i=-28;i<=28;i+=4){block(0,.01,i,.13,.025,1.4,gold);block(i,.01,0,1.4,.025,.13,gold)}
+for(let i=-24;i<=24;i+=8){block(5,0,i,1,.25,3,concrete);cyl(5,.25,i,.48,1.1,green,8);block(-5,0,i,1,.25,3,concrete);cyl(-5,.25,i,.48,1.1,green,8)}
+// Only the command center exists at the start
+cyl(0,0,0,3.1,.5,white,8);cyl(0,.5,0,2.4,.35,dark,8);cyl(0,.85,0,1.8,4.7,glass,8);cyl(0,5.55,0,1.25,1,white,8);cyl(0,6.55,0,.14,2.8,neon,8);cyl(0,.9,0,2.6,.12,gold,8);
+// Small futuristic perimeter wall, towers and four guard posts
+for(let i=-27;i<=27;i+=3){if(Math.abs(i)>4){block(i,0,-29,2.7,2.2,.65,concrete);block(i,2.2,-29,2.7,.16,.8,gold);block(i,0,29,2.7,2.2,.65,concrete)}}
+for(let z=-26;z<=26;z+=3){block(-29,0,z,.65,2.2,2.7,concrete);block(29,0,z,.65,2.2,2.7,concrete)}
+for(const [x,z] of [[-29,-29],[29,-29],[-29,29],[29,29]]){block(x,0,z,2.6,4,2.6,dark);cyl(x,4,z,.65,1,neon,8)}
+for(const [x,z] of [[-34,-15],[34,-15],[-34,15],[34,15]]){cyl(x,0,z,1.15,2.8,dark,8);cyl(x,2.8,z,.78,.8,neon,8)}
+// A few decorative futuristic vehicles
+function car(x,z,color){block(x,.1,z,1.8,.48,.95,M(color,.32,.35));for(const dx of [-.55,.55])for(const dz of [-.38,.38])cyl(x+dx,0,z+dz,.17,.16,dark,10)}
+car(-9,-5,0x4d9da5);car(9,5,0xd6ad69);car(-9,5,0xdce6df);
+// Building shop and placement system
+let credits=12500,selected=null;const placed=[];const data={home:{name:'Résidence',cost:800,hp:1200,w:3.4,h:3.4,d:3.4,color:0xdce9e2},trade:{name:'Centre commercial',cost:1200,hp:1600,w:4.4,h:4,d:3.8,color:0x4b98a4},power:{name:'Centrale',cost:1000,hp:1800,w:4,h:3,d:4,color:0xd9b86f},barracks:{name:'Caserne',cost:1800,hp:2200,w:4.5,h:2.8,d:4,color:0x496477},turret:{name:'Tourelle',cost:1500,hp:2000,w:2.5,h:4.3,d:2.5,color:0x34747a}};
+const shop=document.getElementById('shop'),toast=document.getElementById('toast');let toastTimer;function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1900)}
+function refresh(){document.getElementById('credits').textContent=credits.toLocaleString('fr-FR')}
+function construct(type,x,z){const d=data[type],g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(d.w,.35,d.d),concrete);base.position.y=.18;g.add(base);const body=new THREE.Mesh(new THREE.BoxGeometry(d.w*.82,d.h,d.d*.82),M(d.color,.4,.22));body.position.y=.35+d.h/2;body.castShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(d.w*.9,.22,d.d*.9),gold);roof.position.y=.48+d.h;g.add(roof);if(type==='turret'){const head=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.65,8),neon);head.position.y=d.h+1;g.add(head)}if(type==='home'){for(const xw of [-.55,.55]){const win=new THREE.Mesh(new THREE.BoxGeometry(.38,.6,.05),neon);win.position.set(xw,d.h*.55,d.d*.42);g.add(win)}}g.position.set(x,0,z);scene.add(g);placed.push({type,name:d.name,hp:d.hp,maxHp:d.hp,x,z,mesh:g});say(d.name+' construit · '+d.hp+' PV')}
+document.querySelectorAll('.buildItem').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.type;if(credits<data[type].cost){say('Crédits insuffisants');return}selected=type;shop.classList.remove('open');say('Touche un emplacement libre pour placer '+data[type].name)}));
+document.querySelectorAll('.dock button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.dock button').forEach(q=>q.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='Construire'){shop.classList.toggle('open')}else{shop.classList.remove('open');say(b.dataset.tab==='Ville'?'Centre de commandement':b.dataset.tab+' sera développé dans une prochaine étape')}}));
+document.getElementById('rotate').onclick=()=>{angle+=Math.PI/4;aim()};document.getElementById('zin').onclick=()=>{zoom=Math.min(1.45,zoom+.12);aim()};document.getElementById('zout').onclick=()=>{zoom=Math.max(.72,zoom-.12);aim()};
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);renderer.domElement.addEventListener('pointerup',e=>{if(!selected)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,p))return;const x=Math.round(p.x/2)*2,z=Math.round(p.z/2)*2;if(Math.abs(x)>23||Math.abs(z)>23||(Math.abs(x)<4&&Math.abs(z)<4)){say('Choisis un emplacement libre dans ta ville');return}if(placed.some(b=>Math.abs(b.x-x)<4.2&&Math.abs(b.z-z)<4.2)){say('Cet emplacement est déjà occupé');return}const d=data[selected];credits-=d.cost;refresh();construct(selected,x,z);selected=null});
+function resize(){renderer.setSize(innerWidth,innerHeight);aim()}addEventListener('resize',resize);
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
-})();
-</script></body></html>
+})();</script></body></html>
