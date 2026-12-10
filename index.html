@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07121d"><title>ONE EMPIRE — Empire Zero</title>
+<style>
+:root{--bg:#07121d;--panel:#0c1c2b;--line:#244157;--blue:#43b8ff;--gold:#f2c56b;--muted:#8da7bb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#edf7ff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}
+#world{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:12px 13px 18px;background:linear-gradient(180,#06111eee 55%,transparent);pointer-events:none}
+.brand{font-weight:900;letter-spacing:2px;font-size:15px}.brand i{font-style:normal;color:var(--blue)}.sub{font-size:9px;letter-spacing:2px;color:#8da7bb;margin-top:2px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.resources{display:flex;gap:5px;pointer-events:auto}.res{background:#102438eF;border:1px solid #29475e;border-radius:9px;padding:7px 9px;font-size:11px;white-space:nowrap}.res b{color:var(--gold);margin-left:3px}
+.status{display:flex;gap:7px;margin-top:10px;pointer-events:none}.pill{background:#0c1e2dcc;border:1px solid #23435a;border-radius:30px;padding:6px 9px;font-size:10px;color:#c4d8e8}
+.lefttools{position:fixed;z-index:5;left:12px;top:112px;display:grid;gap:8px}.tool{width:42px;height:42px;border:1px solid #29475e;border-radius:12px;background:#0b1c2de8;color:#eaf6ff;font-size:17px;box-shadow:0 5px 18px #0005}
+.tip{position:fixed;z-index:4;top:164px;left:62px;color:#b4c9d9;font-size:10px;background:#071725c9;border:1px solid #23445a;padding:7px 10px;border-radius:9px;pointer-events:none}
+.bottom{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:24px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#06111dfc 72%,transparent)}
+.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.panelhead strong{font-size:12px;letter-spacing:1px}.panelhead small{color:var(--muted);font-size:10px}
+.builds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.build{background:linear-gradient(145deg,#132c40,#0b1b2a);border:1px solid #29475d;border-radius:12px;color:#edf7ff;min-height:65px;padding:8px 3px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.build .ico{font-size:19px}.build small{color:#e7c477;font-size:9px}.build.active{border-color:var(--blue);background:#123653;box-shadow:0 0 0 1px #43b8ff55}
+.actionrow{display:flex;gap:7px;margin-top:8px}.action{flex:1;border:1px solid #29475e;border-radius:10px;background:#102438;color:#dceeff;padding:9px;font-size:10px}
+#toast{position:fixed;z-index:20;left:50%;top:22%;transform:translate(-50%,-8px);background:#102d43;border:1px solid #43b8ff88;border-radius:22px;padding:10px 15px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;z-index:10;inset:0;background:#020912b8;display:none;align-items:center;justify-content:center;padding:22px}.modal.show{display:flex}.card{width:min(390px,100%);background:#0b1c2b;border:1px solid #31516a;border-radius:18px;padding:18px;box-shadow:0 20px 70px #0009}.card h2{font-size:17px;margin:0 0 8px}.card p{color:#a9bfd0;font-size:12px;line-height:1.5}.card button{width:100%;margin-top:8px;background:#17466a;border:1px solid #3a9bd1;color:white;border-radius:10px;padding:11px}
+#loading{position:fixed;z-index:30;inset:0;background:#07121d;display:grid;place-items:center;text-align:center;color:#cde8ff;font-size:12px}
+@media(min-width:700px){.bottom{left:50%;transform:translateX(-50%);width:min(680px,100%)}.builds{grid-template-columns:repeat(6,1fr)}}
+</style></head>
+<body>
+<div id="world"></div><div id="loading"><div><div style="font-size:34px;margin-bottom:12px">◈</div><b style="letter-spacing:3px">ONE EMPIRE</b><p>INITIALISATION DU MONDE…</p></div></div>
+<header class="hud"><div class="topline"><div><div class="brand">ONE <i>EMPIRE</i></div><div class="sub">EMPIRE ZERO · SECTEUR 01</div></div><div class="resources"><div class="res">◈ <b id="credits">1 200</b></div><div class="res">⚡ <b id="energy">80</b></div><div class="res">▦ <b id="materials">300</b></div></div></div><div class="status"><span class="pill">⌂ <b id="population">0</b> habitants</span><span class="pill">⬡ <b id="level">0</b> bâtiments</span><span class="pill">☀️ JOUR 01</span></div></header>
+<div class="lefttools"><button class="tool" id="rotate" title="Rotation">⟳</button><button class="tool" id="zoomIn">＋</button><button class="tool" id="zoomOut">－</button><button class="tool" id="info">ⓘ</button></div><div class="tip">Glisse pour tourner · pince pour zoomer</div>
+<section class="bottom"><div class="panelhead"><strong>CONSTRUIRE</strong><small id="modeLabel">Choisis une structure</small></div><div class="builds">
+<button class="build" data-type="house"><span class="ico">⌂</span>Habitation<small>150 ◈</small></button>
+<button class="build" data-type="power"><span class="ico">ϟ</span>Centrale<small>220 ◈</small></button>
+<button class="build" data-type="factory"><span class="ico">▥</span>Usine<small>280 ◈</small></button>
+<button class="build" data-type="farm"><span class="ico">♧</span>Ferme<small>180 ◈</small></button>
+<button class="build" data-type="lab"><span class="ico">⚗</span>Laboratoire<small>400 ◈</small></button>
+<button class="build" data-type="tower"><span class="ico">▤</span>Tour<small>500 ◈</small></button>
+<button class="build" data-type="market"><span class="ico">▣</span>Marché<small>250 ◈</small></button>
+<button class="build" data-type="park"><span class="ico">♣</span>Parc<small>120 ◈</small></button>
+</div><div class="actionrow"><button class="action" id="cancel">✕ Annuler</button><button class="action" id="city">▦ Ville</button><button class="action" id="save">✓ Sauvegarder</button></div></section>
+<div id="toast"></div>
+<div class="modal" id="modal"><div class="card"><h2 id="modalTitle">ONE EMPIRE</h2><p id="modalText"></p><button id="closeModal">Compris</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>e.classList.remove('show'),1900)};
+if(!window.THREE){$('loading').innerHTML='<div>Impossible de charger le moteur 3D.<br>Vérifie ta connexion Internet puis actualise.</div>';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x071522);scene.fog=new THREE.Fog(0x071522,28,72);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb9ddff,0x1b302d,1.45));
+const sun=new THREE.DirectionalLight(0xffe4b2,2.1);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(42,42),new THREE.MeshStandardMaterial({color:0x24483e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(42,21,0x4e9584,0x315e56);grid.position.y=.025;scene.add(grid);
+function box(w,h,d,color,x,y,z,metal=.15){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,metalness:metal,roughness:.55}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function road(x,z,w,d){box(w,.07,d,0x263b4a,x,.055,z)}
+road(0,0,3,42);road(0,0,42,3);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x0b3044,roughness:.35,metalness:.2}));water.rotation.x=-Math.PI/2;water.position.y=-.35;scene.add(water);
+// petites collines périphériques et balises lumineuses
+for(let i=0;i<18;i++){let a=i*Math.PI*2/18,r=23;let rock=new THREE.Mesh(new THREE.ConeGeometry(1.4+Math.random()*1.8,2+Math.random()*4,5),new THREE.MeshStandardMaterial({color:0x263e3c}));rock.position.set(Math.cos(a)*r,1,Math.sin(a)*r);scene.add(rock)}
+const core=new THREE.Group();scene.add(core);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(2,2.5,.7,8),new THREE.MeshStandardMaterial({color:0x183b55,metalness:.65}));base.position.y=.35;core.add(base);
+const cmd=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.1,2.2),new THREE.MeshStandardMaterial({color:0x267eaa,metalness:.45,roughness:.35}));cmd.position.y=1.65;cmd.castShadow=true;core.add(cmd);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.3,4),new THREE.MeshStandardMaterial({color:0x64d5ff,emissive:0x123f5c,metalness:.5}));roof.position.y=3.35;core.add(roof);
+const beacon=new THREE.PointLight(0x38baff,2.5,13);beacon.position.y=4;core.add(beacon);
+const defs={house:{cost:150,mat:25,pop:12,energy:-2,color:0x8db8d0,w:2.1,h:2.5,d:2.1},power:{cost:220,mat:40,pop:0,energy:35,color:0xe6b85c,w:2.8,h:2,d:2.4},factory:{cost:280,mat:65,pop:0,energy:-7,color:0x8997a5,w:3.2,h:2.5,d:2.8},farm:{cost:180,mat:25,pop:4,energy:0,color:0x60a96f,w:2.8,h:1.2,d:2.6},lab:{cost:400,mat:90,pop:5,energy:-9,color:0x48bdc9,w:2.6,h:3.2,d:2.4},tower:{cost:500,mat:110,pop:18,energy:-8,color:0x7298bd,w:2.5,h:6,d:2.5},market:{cost:250,mat:45,pop:8,energy:-3,color:0xd49b5a,w:2.8,h:2,d:2.5},park:{cost:120,mat:15,pop:2,energy:0,color:0x4d9b67,w:3,h:.45,d:3}};
+let state={credits:1200,energy:80,materials:300,population:0,buildings:[]},selected=null,rotation=.55,distance=29,drag=false,lastX=0,lastY=0,pinch=0;
+function createBuilding(type,x,z){const d=defs[type],g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(d.w,d.h,d.d),new THREE.MeshStandardMaterial({color:d.color,metalness:.28,roughness:.52}));body.position.y=d.h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+const cap=new THREE.Mesh(new THREE.BoxGeometry(d.w*.88,.16,d.d*.88),new THREE.MeshStandardMaterial({color:0x263e53,metalness:.45}));cap.position.y=d.h+.08;g.add(cap);
+if(type==='park'){for(let i=0;i<4;i++){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.7,5),new THREE.MeshStandardMaterial({color:0x765239}));trunk.position.set((i-1.5)*.65,.75,0);g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.48,7,6),new THREE.MeshStandardMaterial({color:0x26774c}));crown.position.set((i-1.5)*.65,1.25,0);g.add(crown)}}
+else{for(let j=0;j<Math.min(5,Math.floor(d.h));j++){const win=new THREE.Mesh(new THREE.BoxGeometry(.15,.22,.035),new THREE.MeshStandardMaterial({color:0x8be1ff,emissive:0x17405a}));win.position.set(0,.48+j*.48,d.d/2+.025);g.add(win)}}
+g.position.set(x,0,z);scene.add(g);state.buildings.push({type,x,z});}
+const spots=[];for(let z=-15;z<=15;z+=5)for(let x=-15;x<=15;x+=5){if(Math.abs(x)<3&&Math.abs(z)<3)continue;if(Math.abs(x)<2&&Math.abs(z)<18||Math.abs(z)<2&&Math.abs(x)<18)continue;spots.push([x,z])}
+function freeSpot(){return spots.find(([x,z])=>!state.buildings.some(b=>b.x===x&&b.z===z))}
+function update(){['credits','energy','materials','population'].forEach(k=>$(k).textContent=Math.floor(state[k]).toLocaleString('fr-FR'));$('level').textContent=state.buildings.length}
+function save(){try{localStorage.setItem('oneEmpireSave',JSON.stringify(state));toast('Empire sauvegardé sur cet appareil ✓')}catch(e){toast('Sauvegarde impossible')}}
+function load(){try{const s=JSON.parse(localStorage.getItem('oneEmpireSave'));if(s&&Array.isArray(s.buildings)){state=s;s.buildings.forEach(b=>createBuilding(b.type,b.x,b.z));update()}}catch(e){}}
+function choose(type){selected=type;document.querySelectorAll('.build').forEach(b=>b.classList.toggle('active',b.dataset.type===type));$('modeLabel').textContent=type?'Pose : '+({house:'Habitation',power:'Centrale',factory:'Usine',farm:'Ferme',lab:'Laboratoire',tower:'Tour',market:'Marché',park:'Parc'}[type]):'Choisis une structure';if(type)toast('Emplacement : touche une case libre');}
+function place(){if(!selected)return;const d=defs[selected];if(state.credits<d.cost||state.materials<d.mat){toast('Ressources insuffisantes');return}if(d.energy<0&&state.energy<Math.abs(d.energy)){toast('Énergie insuffisante');return}const spot=freeSpot();if(!spot){toast('Secteur saturé : extension bientôt');return}state.credits-=d.cost;state.materials-=d.mat;state.energy+=d.energy;state.population+=d.pop;createBuilding(selected,...spot);update();save();toast('Construction terminée !');choose(null)}
+document.querySelectorAll('.build').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.type)));
+$('cancel').onclick=()=>choose(null);$('save').onclick=save;$('city').onclick=()=>{$('modalTitle').textContent='APERÇU DE LA VILLE';$('modalText').textContent='Ton empire compte '+state.population+' habitants et '+state.buildings.length+' bâtiments. Les ressources et constructions sont sauvegardées sur cet appareil.';$('modal').classList.add('show')};
+$('info').onclick=()=>{$('modalTitle').textContent='BIENVENUE, FONDATEUR';$('modalText').textContent='Tu commences avec un centre de commandement. Choisis un bâtiment dans le menu, puis touche le terrain pour le construire. Fais grandir ta population, produis de l’énergie et développe ton empire. La partie multijoueur arrivera dans une prochaine phase.';$('modal').classList.add('show')};$('closeModal').onclick=()=>$('modal').classList.remove('show');
+function cameraMove(){camera.position.set(Math.sin(rotation)*distance,distance*.66,Math.cos(rotation)*distance);camera.lookAt(0,0,0)}cameraMove();
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rotation+=(e.clientX-lastX)*.006;lastX=e.clientX;lastY=e.clientY;cameraMove()});
+renderer.domElement.addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(Math.abs(e.clientX-lastX)<3&&Math.abs(e.clientY-lastY)<3&&selected){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObject(ground);if(hits.length)place()}});
+renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(16,Math.min(48,distance+e.deltaY*.025));cameraMove()},{passive:true});
+$('rotate').onclick=()=>{rotation+=Math.PI/4;cameraMove()};$('zoomIn').onclick=()=>{distance=Math.max(16,distance-3);cameraMove()};$('zoomOut').onclick=()=>{distance=Math.min(48,distance+3);cameraMove()};
+let lastTap=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const n=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance=Math.max(16,Math.min(48,distance+(pinch-n)*.035));pinch=n;cameraMove()}},{passive:true});
+load();update();$('loading').style.display='none';
+setInterval(()=>{state.credits+=Math.max(1,Math.floor(state.population*.12));if(state.buildings.some(b=>b.type==='farm'))state.materials+=1;if(state.buildings.some(b=>b.type==='power'))state.energy+=1;update();},12000);
+function animate(){requestAnimationFrame(animate);beacon.intensity=2.2+Math.sin(Date.now()*.002)*.45;renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
